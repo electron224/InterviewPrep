@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Prep — SDE-2 · 6 Week Sprint</title>
+<style>
+  :root{
+    --bg:#0f110f; --panel:#171a17; --panel2:#1c201c; --line:#2a2f2a;
+    --text:#e9e7df; --muted:#9a9d92; --dim:#6f7268;
+    --accent:#c8f169; --accent2:#ffb86b;
+    --easy:#7ee0a1; --med:#ffcc66; --hard:#ff8a7a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 500px at 85% -10%, rgba(200,241,105,.07), transparent 60%),
+      radial-gradient(700px 400px at -10% 20%, rgba(255,184,107,.05), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.55; min-height:100vh;
+  }
+  .wrap{max-width:1020px; margin:0 auto; padding:24px 18px 60px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .label{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+
+  /* header */
+  .top{display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand .dot{width:12px; height:12px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 5px rgba(200,241,105,.12)}
+  h1{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; font-size:24px; margin:0; letter-spacing:-.01em; font-weight:600}
+  .brand p{margin:0; color:var(--muted); font-size:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .top-right{display:flex; align-items:center; gap:10px}
+  .pill{border:1px solid var(--line); background:var(--panel); padding:6px 12px; border-radius:999px; font-size:12px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  button{font:inherit; color:inherit; cursor:pointer}
+  .ghost{background:transparent; border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:12px; color:var(--muted)}
+  .ghost:hover{border-color:#3d443d; color:var(--text)}
+
+  /* overall */
+  .overall{display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px 22px; margin-bottom:18px}
+  .ring{width:118px; height:118px; border-radius:50%; background:conic-gradient(var(--accent) 0%, var(--accent) var(--p,0%), #262b26 var(--p,0%)); display:grid; place-items:center; transition:background .3s}
+  .ring-in{width:92px; height:92px; border-radius:50%; background:var(--panel); display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .ring-in strong{font-size:24px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:600}
+  .ring-in span{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+  .bars{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .bar-item .rowtxt{display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; color:var(--muted)}
+  .bar-item .rowtxt b{color:var(--text); font-weight:500}
+  .bar{height:6px; background:#242824; border-radius:99px; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s}
+  .bar-item:nth-child(2) .bar i{background:#9ad0ff}
+  .bar-item:nth-child(3) .bar i{background:var(--accent2)}
+  .bar-item:nth-child(4) .bar i{background:#e6a8ff}
+
+  /* tabs */
+  .tabs{display:flex; gap:4px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:5px; margin-bottom:20px; overflow-x:auto; position:sticky; top:8px; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .tabs button{flex:1; min-width:96px; background:transparent; border:0; padding:8px 12px; border-radius:10px; color:var(--muted); font-size:13px; font-weight:500; white-space:nowrap}
+  .tabs button:hover{color:var(--text)}
+  .tabs button.active{background:var(--accent); color:#101410; font-weight:600}
+
+  /* surfaces */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-bottom:14px}
+  .card h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; font-weight:600; font-size:19px; margin:0 0 4px}
+  .card h3{font-size:14px; margin:0 0 8px; font-weight:600}
+  .sub{color:var(--muted); font-size:13px; margin:0}
+  .grid2{display:grid; grid-template-columns:1.1fr .9fr; gap:14px}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+
+  /* dashboard */
+  .timer{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .clock{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:42px; font-weight:600; letter-spacing:.02em; min-width:136px}
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .seg button{background:transparent; border:0; padding:6px 11px; font-size:12px; color:var(--muted)}
+  .seg button.on{background:var(--panel2); color:var(--accent)}
+  .primary{background:var(--accent); color:#101410; border:0; padding:8px 16px; border-radius:10px; font-weight:600; font-size:13px}
+  .primary:hover{filter:brightness(.95)}
+  .routine{margin:0; padding:0; list-style:none}
+  .routine li{display:flex; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px; color:#cfcfc5}
+  .routine li:last-child{border:0}
+  .routine time{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:var(--accent); min-width:66px; padding-top:2px}
+  .next-item{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .next-item:last-child{border:0}
+  .tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; letter-spacing:.06em; padding:2px 7px; border-radius:6px; border:1px solid var(--line); color:var(--muted); text-transform:uppercase; white-space:nowrap}
+  .target-row{display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13px; color:var(--muted); flex-wrap:wrap}
+  input[type=date]{background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:9px; padding:6px 10px; font:inherit; font-size:13px; color-scheme:dark}
+
+  /* roadmap */
+  .week{padding:16px 18px}
+  .week-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:6px}
+  .week-head h2{font-size:17px; margin:0}
+  .week-head p{margin:2px 0 0; color:var(--muted); font-size:12.5px}
+  .week-prog{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:var(--muted); white-space:nowrap}
+  .task{display:flex; gap:10px; align-items:flex-start; padding:7px 0; font-size:13.5px; cursor:pointer}
+  .task input{margin-top:3px}
+  .task .tidx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 6px; border-radius:5px; margin-top:1px; border:1px solid var(--line); color:var(--muted); flex-shrink:0}
+  .task .tidx.dsa{color:var(--easy); border-color:rgba(126,224,161,.3)}
+  .task .tidx.lld{color:#9ad0ff; border-color:rgba(154,208,255,.3)}
+  .task .tidx.hld{color:var(--accent2); border-color:rgba(255,184,107,.3)}
+  .task .tidx.rev{color:#e6a8ff; border-color:rgba(230,168,255,.3)}
+  .task.done span.txt{text-decoration:line-through; color:var(--dim)}
+
+  /* checkboxes */
+  input[type=checkbox]{accent-color:var(--accent); width:15px; height:15px; cursor:pointer; flex-shrink:0}
+  .week .bar{margin-top:10px}
+
+  /* DSA */
+  .controls{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+  .controls input[type=search], .controls select{background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 12px; font:inherit; font-size:13px; color-scheme:dark}
+  .controls input[type=search]{flex:1; min-width:180px}
+  .controls input[type=search]:focus, .controls select:focus{outline:none; border-color:var(--accent)}
+  .topic{margin-bottom:14px}
+  .topic-head{display:flex; align-items:center; gap:12px; padding:12px 18px 8px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .topic-head h3{margin:0; font-size:14px; font-weight:600}
+  .topic-head .cnt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:var(--muted); margin-left:auto}
+  .topic-head .bar{width:110px; flex-shrink:0}
+  .probs{padding:4px 8px 8px}
+  .prob{display:flex; align-items:flex-start; gap:10px; padding:7px 10px; border-radius:9px}
+  .prob:hover{background:var(--panel2)}
+  .prob input{margin-top:3px}
+  .prob .pname{font-size:13.5px; font-weight:500}
+  .prob .hint{display:block; color:var(--dim); font-size:12px; margin-top:1px}
+  .prob .diff{margin-left:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 7px; border-radius:6px; white-space:nowrap; align-self:center}
+  .diff.Easy{color:var(--easy); background:rgba(126,224,161,.09)}
+  .diff.Medium{color:var(--med); background:rgba(255,204,102,.09)}
+  .diff.Hard{color:var(--hard); background:rgba(255,138,122,.09)}
+  .prob.done .pname{color:var(--dim); text-decoration:line-through}
+  .hidden{display:none !important}
+  .empty{padding:26px; text-align:center; color:var(--muted); font-size:13px}
+
+  /* design cards */
+  .dcard{padding:16px 18px}
+  .dcard .dhead{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .dcard .dhead h3{margin:0; font-size:15px}
+  .dcard .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:var(--dim)}
+  .dcard .dhead label{margin-left:auto; display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); cursor:pointer; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .dcard ul{margin:0 0 10px; padding-left:18px; color:#c6c7bd; font-size:13px}
+  .dcard li{padding:1px 0}
+  .dcard.done{border-color:rgba(200,241,105,.28)}
+  .dcard.done h3{color:var(--dim); text-decoration:line-through}
+  .notes{width:100%; min-height:62px; resize:vertical; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); font:inherit; font-size:13px; padding:9px 11px; color-scheme:dark}
+  .notes:focus{outline:none; border-color:var(--accent)}
+  .notes::placeholder{color:var(--dim)}
+
+  /* resources */
+  .res-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+  .res-item{padding:10px 0; border-bottom:1px dashed var(--line)}
+  .res-item:last-child{border:0}
+  .res-item a{color:var(--accent); text-decoration:none; font-weight:600; font-size:13.5px}
+  .res-item a:hover{text-decoration:underline}
+  .res-item p{margin:3px 0 0; color:var(--muted); font-size:12.5px}
+  footer{color:var(--dim); font-size:11.5px; text-align:center; margin-top:26px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  @media (max-width:760px){
+    .overall{grid-template-columns:1fr; justify-items:center}
+    .bars{grid-template-columns:repeat(2,1fr); width:100%}
+    .grid2, .grid3, .res-grid{grid-template-columns:1fr}
+    h1{font-size:21px}
+    .tabs{top:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Interview Prep</h1>
+        <p>SDE-2 · India · 6-week sprint</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="daysLeft">—</span>
+      <button class="ghost" id="resetBtn" title="Clear all saved progress">Reset</button>
+    </div>
+  </header>
+
+  <section class="overall">
+    <div class="ring" id="ring">
+      <div class="ring-in"><strong id="overallPct">0%</strong><span>complete</span></div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="roadmap">Roadmap</button>
+    <button data-tab="dsa">DSA</button>
+    <button data-tab="lld">LLD</button>
+    <button data-tab="hld">HLD</button>
+    <button data-tab="resources">Resources</button>
+  </nav>
+
+  <main id="view"></main>
+  <footer>Progress lives in this browser (localStorage). Do not clear site data.</footer>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+
+const DSA = [
+  { name:"Arrays & Hashing", items:[
+    ["Two Sum","Easy","hash map value -> index"],
+    ["Contains Duplicate","Easy","set or sort"],
+    ["Best Time to Buy and Sell Stock","Easy","one pass, track min"],
+    ["Majority Element","Easy","Boyer-Moore vote"],
+    ["Group Anagrams","Medium","sorted or count key"],
+    ["Top K Frequent Elements","Medium","min-heap or bucket sort"],
+    ["Product of Array Except Self","Medium","prefix * suffix"],
+    ["Maximum Subarray","Medium","Kadane"],
+    ["Subarray Sum Equals K","Medium","prefix sum + count map"],
+    ["Merge Intervals","Medium","sort by start, merge"]
+  ]},
+  { name:"Two Pointers & Sliding Window", items:[
+    ["Valid Palindrome","Easy","two pointers inward"],
+    ["3Sum","Medium","sort, fix i, two pointers, skip duplicates"],
+    ["Container With Most Water","Medium","two pointers, move shorter"],
+    ["Trapping Rain Water","Hard","prefix max / two pointers"],
+    ["Longest Substring Without Repeating Characters","Medium","window + last seen map"],
+    ["Longest Repeating Character Replacement","Medium","window + max frequency"],
+    ["Minimum Window Substring","Hard","need/have counts, shrink window"],
+    ["Sliding Window Maximum","Hard","deque of indices"]
+  ]},
+  { name:"Stack & Queue", items:[
+    ["Valid Parentheses","Easy","stack"],
+    ["Min Stack","Medium","two stacks or stack of (val, min)"],
+    ["Daily Temperatures","Medium","monotonic decreasing stack"],
+    ["Next Greater Element II","Medium","monotonic stack on doubled array"],
+    ["Largest Rectangle in Histogram","Hard","monotonic stack + widths"],
+    ["Implement Queue using Stacks","Easy","two stacks"]
+  ]},
+  { name:"Linked List", items:[
+    ["Reverse Linked List","Easy","prev / curr pointers"],
+    ["Merge Two Sorted Lists","Easy","dummy head"],
+    ["Linked List Cycle","Easy","Floyd slow / fast"],
+    ["Remove Nth Node From End","Medium","two pointers with gap n"],
+    ["Reorder List","Medium","find middle, reverse, merge"],
+    ["Copy List with Random Pointer","Medium","hash map old -> new"],
+    ["Merge k Sorted Lists","Hard","min-heap or divide and conquer"],
+    ["LRU Cache","Medium","DLL + hash map, O(1)"]
+  ]},
+  { name:"Binary Search", items:[
+    ["Binary Search","Easy","lo <= hi bounds"],
+    ["Search in Rotated Sorted Array","Medium","identify the sorted half"],
+    ["Find Minimum in Rotated Sorted Array","Medium","compare mid with hi"],
+    ["Koko Eating Bananas","Medium","binary search on answer"],
+    ["Median of Two Sorted Arrays","Hard","partition the smaller array"]
+  ]},
+  { name:"Trees & BST", items:[
+    ["Maximum Depth of Binary Tree","Easy","DFS"],
+    ["Invert Binary Tree","Easy","swap children recursively"],
+    ["Diameter of Binary Tree","Easy","postorder height"],
+    ["Binary Tree Level Order Traversal","Medium","BFS queue"],
+    ["Validate BST","Medium","min/max bounds or inorder"],
+    ["Kth Smallest Element in BST","Medium","inorder + counter"],
+    ["Lowest Common Ancestor of Binary Tree","Medium","postorder, both sides"],
+    ["Construct Binary Tree from Preorder and Inorder","Medium","index map + recursion"],
+    ["Serialize and Deserialize Binary Tree","Hard","preorder with null markers"],
+    ["Binary Tree Maximum Path Sum","Hard","postorder max gain"]
+  ]},
+  { name:"Heaps & Top-K", items:[
+    ["Kth Largest Element in Array","Medium","min-heap size k or quickselect"],
+    ["K Closest Points to Origin","Medium","max-heap size k"],
+    ["Task Scheduler","Medium","greedy counts / max-heap"],
+    ["Find Median from Data Stream","Hard","two heaps: max-left, min-right"]
+  ]},
+  { name:"Graphs", items:[
+    ["Number of Islands","Medium","BFS/DFS on grid"],
+    ["Clone Graph","Medium","hash map old -> cloned"],
+    ["Number of Connected Components","Medium","DFS or union-find"],
+    ["Course Schedule","Medium","cycle detection via indegree BFS"],
+    ["Course Schedule II","Medium","topological order"],
+    ["Pacific Atlantic Water Flow","Medium","reverse DFS from borders"],
+    ["Rotting Oranges","Medium","multi-source BFS"],
+    ["Word Ladder","Hard","BFS on word patterns"],
+    ["Network Delay Time","Medium","Dijkstra"],
+    ["Redundant Connection","Medium","union-find"]
+  ]},
+  { name:"Backtracking", items:[
+    ["Subsets","Medium","include / exclude"],
+    ["Permutations","Medium","swap or used[] array"],
+    ["Combination Sum","Medium","start index, reuse allowed"],
+    ["Word Search","Medium","DFS + mark visited"],
+    ["N-Queens","Hard","cols, diagonals, anti-diagonals sets"]
+  ]},
+  { name:"Dynamic Programming", items:[
+    ["Climbing Stairs","Easy","dp[i] = dp[i-1] + dp[i-2]"],
+    ["House Robber","Medium","take / skip"],
+    ["Coin Change","Medium","unbounded knapsack, min coins"],
+    ["Longest Increasing Subsequence","Medium","patience sorting or O(n^2) dp"],
+    ["Word Break","Medium","dp + dictionary"],
+    ["Longest Common Subsequence","Medium","2D dp"],
+    ["Edit Distance","Medium","insert / delete / replace"],
+    ["0/1 Knapsack (classic)","Medium","weight/value table"],
+    ["Partition Equal Subset Sum","Medium","subset sum to total/2"],
+    ["Maximum Product Subarray","Medium","track running min and max"]
+  ]},
+  { name:"Greedy & Intervals", items:[
+    ["Jump Game","Medium","track farthest reach"],
+    ["Jump Game II","Medium","greedy in BFS layers"],
+    ["Gas Station","Medium","total tank, reset start"],
+    ["Non-overlapping Intervals","Medium","sort by end time"],
+    ["Partition Labels","Medium","last occurrence + greedy end"]
+  ]},
+  { name:"Tries & Bits", items:[
+    ["Implement Trie","Medium","children map + end flag"],
+    ["Word Search II","Hard","trie + backtracking"],
+    ["Number of 1 Bits","Easy","n & (n-1)"],
+    ["Single Number","Easy","XOR"],
+    ["Counting Bits","Easy","dp[i] = dp[i>>1] + (i&1)"]
+  ]}
+];
+
+const LLD = [
+  { t:"Parking Lot", f:["Requirements and constraints","Classes: ParkingLot, Level, Spot, Vehicle, Ticket, Payment","Pricing and spot-allocation strategies","Thread-safe spot assignment","Extend to EV / bike spots"] },
+  { t:"Splitwise", f:["User, Group, Expense, Split","Equal / exact / percentage split strategies","Net balance computation","Debt simplification algorithm","Settle-up flow"] },
+  { t:"Elevator System", f:["ElevatorController, Elevator, Request","State pattern: idle, moving up/down","Scheduling strategy (SCAN / LOOK)","Multi-elevator dispatch","Edge cases: door open, overload"] },
+  { t:"LRU Cache", f:["Doubly linked list + hash map for O(1)","Generic, reusable API","Thread safety","Eviction on capacity overflow","Write-through / write-back note"] },
+  { t:"Rate Limiter (LLD)", f:["Token bucket and sliding window","Interface RateLimiter: allow(request)","Per-user / per-API configuration","Thread safety and cleanup of stale keys","Testable clock abstraction"] },
+  { t:"Vending Machine", f:["State pattern: idle, selecting, paying, dispensing","Inventory and payment handling","Change calculation","Idempotent purchase flow","Extensibility for new products"] },
+  { t:"Tic-Tac-Toe", f:["Board N x N, Player, Game","Win detection optimized to O(N)","Turn management","Extensible rules and observers","Optional: undo / replay"] },
+  { t:"Chess", f:["Piece hierarchy with encapsulated move rules","Move validation, check detection","Board state and turn management","Special moves: castling, en passant, promotion","Game state: checkmate / stalemate"] },
+  { t:"BookMyShow", f:["Movie, Theatre, Screen, Show, Seat","Seat locking with TTL","Booking state machine","Concurrency and double-booking prevention","Payment and cancellation flow"] },
+  { t:"Food Delivery (LLD)", f:["User, Restaurant, Menu, Order","Order state machine","Delivery-partner assignment strategy","Observer for status updates","Cancellation and refund rules"] },
+  { t:"Notification System (LLD)", f:["Channel interface: email, SMS, push","Strategy + observer patterns","Retry and rate limiting","Template rendering","Delivery status tracking"] },
+  { t:"Logger Library", f:["Levels: DEBUG, INFO, WARN, ERROR","Appenders and formatters","Singleton configuration","Thread-safe queue / async logging","File rotation note"] }
+];
+
+const HLD = [
+  { t:"URL Shortener (TinyURL)", f:["Requirements + QPS and storage estimation","API: shorten, redirect","ID generation: base62 counter / Snowflake","DB schema, cache read path","301 vs 302, analytics, custom alias"] },
+  { t:"Distributed Rate Limiter", f:["Token bucket vs sliding window","Redis + Lua for atomicity","Per user / IP / API limits","Sync across servers","Failure mode: what if Redis is down"] },
+  { t:"WhatsApp / Chat System", f:["1:1 and group chat, online/offline","WebSocket + connection service","Message storage, delivery/read receipts","Push notifications for offline users","Ordering: sequence per chat"] },
+  { t:"Instagram / News Feed", f:["Post, follow, feed generation","Fan-out on write vs read","Redis cache + ranking","Media storage + CDN","Hybrid approach for celebrity accounts"] },
+  { t:"Uber / Ride Hailing", f:["Real-time location with geohash / geo index","Matching service","Trip state machine","ETA and pricing","Surge and dispatch"] },
+  { t:"YouTube / Netflix", f:["Upload + transcoding pipeline","Adaptive bitrate: HLS / DASH","CDN + object storage","Metadata DB and search","View counting and recommendations (brief)"] },
+  { t:"Food Delivery (HLD)", f:["Restaurants, cart, order service","Delivery assignment + ETA","Real-time order tracking","Geo search and surge","Payment + notifications"] },
+  { t:"E-commerce (Amazon / Flipkart)", f:["Catalog and search","Cart and order service","Inventory reservation","Payment idempotency","Order state machine + notifications"] },
+  { t:"Notification System (HLD)", f:["Channel workers: email, SMS, push","Queue + retries + dead-letter queue","Deduplication and rate limiting","User preferences and templates","Metrics and alerting"] },
+  { t:"Distributed Cache (Redis-like)", f:["Key-value with TTL","Consistent hashing","Replication + eviction (LRU / LFU)","Failure handling and hot keys","Read/write path tradeoffs"] },
+  { t:"Search Autocomplete / Typeahead", f:["Trie + top-K per prefix","Sharding and caching","Update pipeline (batch vs real-time)","Latency budget under 100 ms","Ranking signals"] },
+  { t:"Payment / Wallet System", f:["Idempotency keys","Double-entry ledger","Transaction state machine and retries","Consistency: saga / outbox","Reconciliation"] },
+  { t:"Ticket Booking (HLD)", f:["Show and seat inventory","Seat lock with TTL + booking","Concurrency and overbooking prevention","Payment and lock release","Traffic spikes during releases"] }
+];
+
+const WEEKS = [
+  { title:"Week 1 — Core patterns, OOP, scaling basics",
+    sub:"Build rhythm. Learn to state a brute force before optimizing.",
+    tasks:[
+      ["dsa","Arrays & Hashing (10 problems)"],
+      ["dsa","Greedy & Intervals (5 problems)"],
+      ["lld","SOLID principles, OOP review, UML class diagrams"],
+      ["lld","LLD: Parking Lot (diagram + code skeleton)"],
+      ["hld","Scaling basics: load balancer, stateless services, DNS, API gateway"],
+      ["hld","HLD: URL Shortener end to end"],
+      ["rev","Review: array/string patterns + URL shortener tradeoffs"]
+    ]},
+  { title:"Week 2 — Windows, stacks, lists, storage",
+    sub:"Alternate LLD and HLD days. Draw before coding.",
+    tasks:[
+      ["dsa","Two Pointers & Sliding Window (8 problems)"],
+      ["dsa","Stack & Queue (6 problems)"],
+      ["lld","Design patterns: Strategy, Factory, Observer, State, Builder"],
+      ["lld","LLD: Splitwise + Elevator System"],
+      ["hld","DB fundamentals: SQL vs NoSQL, indexes, replication, sharding, CAP"],
+      ["hld","HLD: Distributed Rate Limiter + caching layer"],
+      ["rev","Review: sliding-window template + caching / rate-limit notes"]
+    ]},
+  { title:"Week 3 — Lists, trees, feeds, chat",
+    sub:"Midpoint check: you should have ~45 DSA problems done.",
+    tasks:[
+      ["dsa","Linked List (8 problems)"],
+      ["dsa","Binary Search (5 problems)"],
+      ["lld","Implement LRU Cache + design Rate Limiter"],
+      ["lld","LLD: Tic-Tac-Toe"],
+      ["hld","HLD: Instagram News Feed"],
+      ["hld","HLD: WhatsApp / Chat System"],
+      ["rev","Review: tree/BST traversal templates + feed fan-out tradeoffs"]
+    ]},
+  { title:"Week 4 — Trees deep dive, graphs, real products",
+    sub:"Start timed problem solving: 25 min attempt before reading hints.",
+    tasks:[
+      ["dsa","Trees & BST (10 problems)"],
+      ["dsa","Heaps & Top-K (4 problems)"],
+      ["lld","LLD: BookMyShow + Vending Machine"],
+      ["lld","LLD: Logger Library"],
+      ["hld","HLD: Uber / Ride Hailing"],
+      ["hld","HLD: Food Delivery (Swiggy / Zomato)"],
+      ["rev","Review: BFS/DFS/topological/Dijkstra templates"]
+    ]},
+  { title:"Week 5 — Graphs, backtracking, media, commerce",
+    sub:"Weekend: one timed LLD mock and one timed HLD mock.",
+    tasks:[
+      ["dsa","Graphs (10 problems)"],
+      ["dsa","Backtracking (5 problems)"],
+      ["lld","LLD: Chess + Notification System"],
+      ["lld","Timed mock LLD: 45 min, new problem"],
+      ["hld","HLD: YouTube / Netflix"],
+      ["hld","HLD: E-commerce (Amazon / Flipkart)"],
+      ["hld","HLD: Notification System"],
+      ["rev","Review: DP state cheat-sheet; capacity estimation numbers"]
+    ]},
+  { title:"Week 6 — DP, mocks, behavioral, apply",
+    sub:"Reduce new topics. Prioritize mocks, revision and applications.",
+    tasks:[
+      ["dsa","Dynamic Programming (10 problems)"],
+      ["dsa","Tries & Bits (5 problems)"],
+      ["dsa","Mixed timed practice: 2 medium in 60 min, company-tagged lists"],
+      ["dsa","Revise wrong/starred problems only"],
+      ["lld","2 timed LLD mocks + revisit weak designs"],
+      ["hld","2 timed HLD mocks (45 min each) + Search Autocomplete + Payment/Wallet"],
+      ["rev","Behavioral: write 6 STAR stories (conflict, failure, leadership, ownership, ambiguity, impact)"],
+      ["rev","Apply: referrals, LinkedIn outreach, 2 full mock rounds"]
+    ]}
+];
+
+const RESOURCES = [
+  { title:"DSA Practice", items:[
+    ["LeetCode","leetcode.com","Main problem bank; company-tagged lists (some paid)."],
+    ["NeetCode","neetcode.io","Pattern-ordered roadmap with video solutions."],
+    ["takeUforward (Striver)","takeuforward.org","A2Z DSA sheet; strong DP and graph playlists."],
+    ["GeeksforGeeks","geeksforgeeks.org","India-focused company questions and theory revision."],
+    ["InterviewBit","interviewbit.com","Company-wise practice, useful for Indian product firms."]
+  ]},
+  { title:"LLD", items:[
+    ["Refactoring Guru","refactoring.guru","Design patterns and UML explained visually."],
+    ["Awesome Low-Level Design (GitHub)","search \"awesome low level design\" on GitHub","Community LLD problem list with solutions."],
+    ["Excalidraw","excalidraw.com","Fast hand-drawn diagrams for LLD and HLD."],
+    ["draw.io","app.diagrams.net","Clean UML class diagrams and architecture charts."]
+  ]},
+  { title:"HLD", items:[
+    ["System Design Primer (GitHub)","github.com/donnemartin/system-design-primer","Free, broad intro with Anki cards and solutions."],
+    ["ByteByteGo","bytebytego.com","Visual system design articles and newsletter."],
+    ["Arpit Bhayani","arpitbhayani.me","Deep dives on DB internals, Redis, queues."],
+    ["Gaurav Sen","YouTube: Gaurav Sen","HLD and LLD explained with whiteboard examples."]
+  ]},
+  { title:"India SDE-2 Strategy", items:[
+    ["Target list","No link","Product teams in India: Google, Microsoft, Amazon, Flipkart, Swiggy, Zomato, Razorpay, PhonePe, CRED, Meesho, Uber, Atlassian, Salesforce, fintech teams."],
+    ["Referrals","No link","Referrals beat cold applications. Message alumni and ex-colleagues on LinkedIn with a 2-line pitch and resume."],
+    ["Level calibration","No link","SDE-2 in India maps roughly to 2-5 years. Strong LLD and clean code matter as much as DSA."],
+    ["Mocks","No link","Do 4-5 mock interviews in the last 2 weeks: 2 DSA, 2 LLD or HLD, 1 behavioral."],
+    ["Interview loop","No link","Typical cycle: screening, 2 DSA rounds, 1 LLD/HLD round, 1 hiring manager / behavioral."]
+  ]}
+];
+
+/* ---------------- state ---------------- */
+
+const KEY = "interviewprep-v1";
+const todayStr = () => new Date().toISOString().slice(0,10);
+function addDays(dateStr, n){ const d = new Date(dateStr + "T00:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+
+let state = load();
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && typeof s === "object") return { done: s.done || {}, notes: s.notes || {}, targetDate: s.targetDate || addDays(todayStr(), 42) };
+  }catch(e){}
+  return { done:{}, notes:{}, targetDate: addDays(todayStr(), 42) };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ids */
+const dsaId = (t,i) => `dsa-${t}-${i}`;
+const lldId = (i) => `lld-${i}`;
+const hldId = (i) => `hld-${i}`;
+const taskId = (w,i) => `wt-${w}-${i}`;
+
+const TOTAL = {
+  dsa: DSA.reduce((a,t)=>a+t.items.length,0),
+  lld: LLD.length,
+  hld: HLD.length,
+  roadmap: WEEKS.reduce((a,w)=>a+w.tasks.length,0)
+};
+
+/* ---------------- helpers ---------------- */
+
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+
+function countDSA(){ let n=0; DSA.forEach((t,ti)=>t.items.forEach((_,ii)=>{ if(state.done[dsaId(ti,ii)]) n++; })); return n; }
+function countLLD(){ let n=0; LLD.forEach((_,i)=>{ if(state.done[lldId(i)]) n++; }); return n; }
+function countHLD(){ let n=0; HLD.forEach((_,i)=>{ if(state.done[hldId(i)]) n++; }); return n; }
+function countRoadmap(){ let n=0; WEEKS.forEach((w,wi)=>w.tasks.forEach((_,ti)=>{ if(state.done[taskId(wi,ti)]) n++; })); return n; }
+
+function daysLeft(){
+  const t = new Date(state.targetDate + "T00:00:00");
+  const now = new Date(todayStr() + "T00:00:00");
+  return Math.round((t - now) / 86400000);
+}
+
+function updateHeader(){
+  const d = daysLeft();
+  const el = $("#daysLeft");
+  el.textContent = d > 0 ? `${d} days left` : d === 0 ? "Target is today" : `${Math.abs(d)} days past target`;
+  const dsa = countDSA(), lld = countLLD(), hld = countHLD(), rm = countRoadmap();
+  const done = dsa + lld + hld + rm;
+  const total = TOTAL.dsa + TOTAL.lld + TOTAL.hld + TOTAL.roadmap;
+  const p = pct(done, total);
+  $("#overallPct").textContent = p + "%";
+  $("#ring").style.setProperty("--p", p + "%");
+  $("#bars").innerHTML = [
+    ["DSA", dsa, TOTAL.dsa],
+    ["LLD", lld, TOTAL.lld],
+    ["HLD", hld, TOTAL.hld],
+    ["Roadmap", rm, TOTAL.roadmap]
+  ].map(([name,a,b]) => `
+    <div class="bar-item">
+      <div class="rowtxt"><span>${name}</span><b>${a}/${b}</b></div>
+      <div class="bar"><i style="width:${pct(a,b)}%"></i></div>
+    </div>`).join("");
+}
+
+function nextUp(){
+  const out = [];
+  const wi = WEEKS.findIndex((w,wi)=>w.tasks.some((_,ti)=>!state.done[taskId(wi,ti)]));
+  if(wi >= 0){
+    WEEKS[wi].tasks.forEach((task,ti)=>{
+      if(!state.done[taskId(wi,ti)] && out.length < 4) out.push({kind:"roadmap", tag:task[0], text:task[1], week:wi+1});
+    });
+  }
+  let dsaN = 0;
+  outer: for(let ti=0; ti<DSA.length; ti++){
+    for(let ii=0; ii<DSA[ti].items.length; ii++){
+      if(!state.done[dsaId(ti,ii)]){
+        out.push({kind:"dsa", tag:"dsa", text:DSA[ti].items[ii][0], topic:DSA[ti].name, diff:DSA[ti].items[ii][1]});
+        if(++dsaN >= 3) break outer;
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------------- timer ---------------- */
+
+let timer = { total:1500, remaining:1500, running:false, handle:null, mode:25 };
+function fmt(s){ const m = Math.floor(s/60); const r = s%60; return String(m).padStart(2,"0") + ":" + String(r).padStart(2,"0"); }
+function updateTimerDOM(){
+  const clock = $("#clock"); if(!clock) return;
+  clock.textContent = fmt(timer.remaining);
+  const btn = $("#timerToggle"); if(btn) btn.textContent = timer.running ? "Pause" : "Start";
+}
+function startTimer(){
+  if(timer.running) return;
+  timer.running = true;
+  timer.handle = setInterval(()=>{
+    timer.remaining--;
+    if(timer.remaining <= 0){
+      timer.remaining = 0; timer.running = false; clearInterval(timer.handle); timer.handle = null;
+    }
+    updateTimerDOM();
+  }, 1000);
+  updateTimerDOM();
+}
+function pauseTimer(){
+  timer.running = false; if(timer.handle){ clearInterval(timer.handle); timer.handle = null; }
+  updateTimerDOM();
+}
+function setTimerMode(m){
+  timer.mode = m; timer.total = m*60; timer.remaining = m*60; pauseTimer();
+  $$("[data-mode]").forEach(b=>b.classList.toggle("on", Number(b.dataset.mode) === m));
+  updateTimerDOM();
+}
+
+/* ---------------- views ---------------- */
+
+const views = {};
+
+views.dashboard = () => {
+  const d = daysLeft();
+  const next = nextUp();
+  const dsa = countDSA(), lld = countLLD(), hld = countHLD();
+  return `
+  <div class="grid2">
+    <section class="card">
+      <div class="label">Focus timer</div>
+      <div class="timer" style="margin-top:10px">
+        <div class="clock" id="clock">${fmt(timer.remaining)}</div>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div class="seg">
+            <button data-mode="25" class="${timer.mode===25?'on':''}">25 min</button>
+            <button data-mode="50" class="${timer.mode===50?'on':''}">50 min</button>
+          </div>
+          <div style="display:flex; gap:8px">
+            <button class="primary" id="timerToggle">${timer.running?'Pause':'Start'}</button>
+            <button class="ghost" id="timerReset">Reset</button>
+          </div>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:12px">Deep work block: 25 min attempt, 5 min review. One problem at a time.</p>
+      <div class="target-row">
+        <span>Target date</span>
+        <input type="date" id="targetDate" value="${state.targetDate}">
+        <span>${d > 0 ? d + " days remaining" : d === 0 ? "Target is today" : Math.abs(d) + " days past target"}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Daily routine · 2–3 hrs</div>
+      <ul class="routine" style="margin-top:8px">
+        <li><time>15 min</time><span>Re-derive yesterday's problems from memory. Do not re-read solutions.</span></li>
+        <li><time>60–75 min</time><span>2 new DSA problems. 25 min attempt before any hint.</span></li>
+        <li><time>30–45 min</time><span>Alternate LLD and HLD. Draw the diagram before writing code.</span></li>
+        <li><time>10 min</time><span>Log notes, update tracker, note tomorrow's first task.</span></li>
+        <li><time>Weekend</time><span>One timed mock + backlog cleanup. Buffer day if behind.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="grid3" style="margin-top:14px">
+    <div class="card" style="margin:0">
+      <div class="label">DSA</div>
+      <h2 style="font-size:26px;margin:6px 0 2px">${dsa}<span style="color:var(--dim);font-size:14px"> / ${TOTAL.dsa}</span></h2>
+      <p class="sub">Pace target: ~15 problems per week</p>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="label">LLD</div>
+      <h2 style="font-size:26px;margin:6px 0 2px">${lld}<span style="color:var(--dim);font-size:14px"> / ${TOTAL.lld}</span></h2>
+      <p class="sub">Pace target: 2 designs per week</p>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="label">HLD</div>
+      <h2 style="font-size:26px;margin:6px 0 2px">${hld}<span style="color:var(--dim);font-size:14px"> / ${TOTAL.hld}</span></h2>
+      <p class="sub">Pace target: 2 designs per week</p>
+    </div>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Next up</h2>
+    <p class="sub" style="margin-bottom:6px">Tap any row to jump to its section.</p>
+    ${next.length ? next.map((n,i) => `
+      <div class="next-item">
+        <span class="tag">${n.kind==="dsa" ? esc(n.diff) : "Week " + n.week}</span>
+        <span style="flex:1">${esc(n.text)}</span>
+        <button class="ghost" data-jump="${n.kind}">Open</button>
+      </div>`).join("") : `<p class="sub">Everything done. Do a mock interview and revise notes.</p>`}
+  </section>`;
+};
+
+views.roadmap = () => {
+  return WEEKS.map((w,wi)=>{
+    const total = w.tasks.length;
+    const done = w.tasks.filter((_,ti)=>state.done[taskId(wi,ti)]).length;
+    return `
+    <section class="card week">
+      <div class="week-head">
+        <div>
+          <h2>${esc(w.title)}</h2>
+          <p>${esc(w.sub)}</p>
+        </div>
+        <span class="week-prog">${done}/${total}</span>
+      </div>
+      <div>
+        ${w.tasks.map((t,ti)=>{
+          const id = taskId(wi,ti);
+          const label = {dsa:"DSA", lld:"LLD", hld:"HLD", rev:"REV"}[t[0]] || "TASK";
+          return `<label class="task ${state.done[id]?'done':''}">
+            <input type="checkbox" data-toggle="${id}" ${state.done[id]?'checked':''}>
+            <span class="tidx ${t[0]}">${label}</span>
+            <span class="txt">${esc(t[1])}</span>
+          </label>`;
+        }).join("")}
+      </div>
+      <div class="bar"><i style="width:${pct(done,total)}%"></i></div>
+    </section>`;
+  }).join("");
+};
+
+const dsaFilter = { q:"", diff:"all", status:"all" };
+
+views.dsa = () => {
+  return `
+  <div class="controls">
+    <input type="search" id="dsaSearch" placeholder="Search problem or pattern…" value="${esc(dsaFilter.q)}">
+    <select id="dsaDiff">
+      <option value="all">All levels</option>
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+    <select id="dsaStatus">
+      <option value="all">All status</option>
+      <option value="todo">To do</option>
+      <option value="done">Done</option>
+    </select>
+  </div>
+  <div id="dsaList">
+    ${DSA.map((topic,ti)=>{
+      const done = topic.items.filter((_,ii)=>state.done[dsaId(ti,ii)]).length;
+      return `
+      <section class="card topic" data-topic="${ti}">
+        <div class="topic-head">
+          <h3>${esc(topic.name)}</h3>
+          <span class="cnt" data-topic-cnt="${ti}">${done}/${topic.items.length}</span>
+          <div class="bar" style="width:110px"><i data-topic-bar="${ti}" style="width:${pct(done,topic.items.length)}%"></i></div>
+        </div>
+        <div class="probs">
+          ${topic.items.map((p,ii)=>{
+            const id = dsaId(ti,ii);
+            return `<label class="prob ${state.done[id]?'done':''}" data-id="${id}" data-diff="${p[1]}" data-done="${state.done[id]?1:0}" data-search="${esc((p[0]+" "+p[2]+" "+topic.name).toLowerCase())}">
+              <input type="checkbox" data-toggle="${id}" ${state.done[id]?'checked':''}>
+              <span><span class="pname">${esc(p[0])}</span><span class="hint">${esc(p[2])}</span></span>
+              <span class="diff ${p[1]}">${p[1]}</span>
+            </label>`;
+          }).join("")}
+        </div>
+      </section>`;
+    }).join("")}
+    <div class="empty hidden" id="dsaEmpty">No problems match this filter.</div>
+  </div>`;
+};
+
+function applyDsaFilter(){
+  $("#dsaDiff").value = dsaFilter.diff;
+  $("#dsaStatus").value = dsaFilter.status;
+  const q = dsaFilter.q.trim().toLowerCase();
+  let visibleTotal = 0;
+  $$("#dsaList .prob").forEach(row=>{
+    const matchQ = !q || row.dataset.search.includes(q);
+    const matchD = dsaFilter.diff === "all" || row.dataset.diff === dsaFilter.diff;
+    const matchS = dsaFilter.status === "all" || (dsaFilter.status === "done" ? row.dataset.done === "1" : row.dataset.done === "0");
+    const show = matchQ && matchD && matchS;
+    row.classList.toggle("hidden", !show);
+    if(show) visibleTotal++;
+  });
+  $$("#dsaList .topic").forEach(topic=>{
+    const any = Array.from(topic.querySelectorAll(".prob")).some(r=>!r.classList.contains("hidden"));
+    topic.classList.toggle("hidden", !any);
+  });
+  $("#dsaEmpty").classList.toggle("hidden", visibleTotal > 0);
+}
+
+function designList(kind, data, notesKeyPrefix){
+  const countFn = kind === "lld" ? countLLD : countHLD;
+  const idFn = kind === "lld" ? lldId : hldId;
+  return data.map((d,i)=>{
+    const id = idFn(i);
+    const nid = notesKeyPrefix + i;
+    return `
+    <section class="card dcard ${state.done[id]?'done':''}">
+      <div class="dhead">
+        <span class="num">${String(i+1).padStart(2,"0")}</span>
+        <h3>${esc(d.t)}</h3>
+        <label><input type="checkbox" data-toggle="${id}" ${state.done[id]?'checked':''}> done</label>
+      </div>
+      <ul>${d.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <textarea class="notes" data-note="${nid}" placeholder="Your notes: key classes / components, tradeoffs, weak spots…">${esc(state.notes[nid] || "")}</textarea>
+    </section>`;
+  }).join("");
+}
+
+views.lld = () => `
+  <div class="card" style="border-style:dashed">
+    <h2 style="font-size:17px">How to answer an LLD question</h2>
+    <p class="sub">1. Clarify requirements and scope. 2. List core classes and relationships. 3. Apply SOLID and relevant patterns. 4. Walk through one flow end to end. 5. Discuss extensibility, concurrency and edge cases.</p>
+  </div>
+  ${designList("lld", LLD, "lld-note-")}
+`;
+
+views.hld = () => `
+  <div class="card" style="border-style:dashed">
+    <h2 style="font-size:17px">How to answer an HLD question</h2>
+    <p class="sub">1. Functional and non-functional requirements. 2. Back-of-envelope estimation. 3. API design. 4. Data model and storage choice. 5. High-level components and data flow. 6. Scaling, caching, sharding, failure handling. 7. Tradeoffs and bottlenecks.</p>
+  </div>
+  ${designList("hld", HLD, "hld-note-")}
+`;
+
+views.resources = () => `
+  <div class="res-grid">
+    ${RESOURCES.map(sec=>`
+      <section class="card">
+        <h2 style="font-size:17px;margin-bottom:4px">${esc(sec.title)}</h2>
+        ${sec.items.map(it=>{
+          const [name, link, desc] = it;
+          const isUrl = /^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(link) && link.includes(".");
+          return `<div class="res-item">
+            ${isUrl && link.includes(".") && !link.startsWith("No") && !link.startsWith("YouTube") && !link.startsWith("search")
+              ? `<a href="https://${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a>`
+              : `<strong style="font-size:13.5px">${esc(name)}</strong>`}
+            <p>${esc(desc)}</p>
+          </div>`;
+        }).join("")}
+      </section>`).join("")}
+  </div>
+`;
+
+/* ---------------- render ---------------- */
+
+let activeTab = "dashboard";
+const renderers = { dashboard: views.dashboard, roadmap: views.roadmap, dsa: views.dsa, lld: views.lld, hld: views.hld, resources: views.resources };
+
+function render(){
+  $("#view").innerHTML = renderers[activeTab]();
+  if(activeTab === "dsa") applyDsaFilter();
+  if(activeTab === "dashboard") updateTimerDOM();
+  updateHeader();
+}
+
+function switchTab(tab){
+  if(!renderers[tab]) tab = "dashboard";
+  activeTab = tab;
+  $$("#tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab === tab));
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+
+/* ---------------- events ---------------- */
+
+$("#tabs").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-tab]");
+  if(b) switchTab(b.dataset.tab);
+});
+
+document.addEventListener("change", e=>{
+  const t = e.target;
+  if(t.matches("input[data-toggle]")){
+    const id = t.dataset.toggle;
+    if(t.checked) state.done[id] = true; else delete state.done[id];
+    save();
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+  if(t.id === "targetDate"){
+    state.targetDate = t.value || addDays(todayStr(), 42);
+    save();
+    render();
+  }
+  if(t.id === "dsaDiff"){ dsaFilter.diff = t.value; applyDsaFilter(); }
+  if(t.id === "dsaStatus"){ dsaFilter.status = t.value; applyDsaFilter(); }
+});
+
+document.addEventListener("input", e=>{
+  const t = e.target;
+  if(t.id === "dsaSearch"){ dsaFilter.q = t.value; applyDsaFilter(); }
+  if(t.matches("textarea[data-note]")){
+    state.notes[t.dataset.note] = t.value;
+    save();
+  }
+});
+
+document.addEventListener("click", e=>{
+  const t = e.target;
+
+  if(t.closest("#timerToggle")){
+    if(timer.running) pauseTimer(); else startTimer();
+    return;
+  }
+  if(t.closest("#timerReset")){
+    timer.remaining = timer.total; pauseTimer(); updateTimerDOM();
+    return;
+  }
+  const modeBtn = t.closest("[data-mode]");
+  if(modeBtn){ setTimerMode(Number(modeBtn.dataset.mode)); return; }
+
+  const jump = t.closest("[data-jump]");
+  if(jump){ switchTab(jump.dataset.jump); return; }
+});
+
+$("#resetBtn").addEventListener("click", ()=>{
+  if(!confirm("Clear all saved progress and notes? This cannot be undone.")) return;
+  state = { done:{}, notes:{}, targetDate: addDays(todayStr(), 42) };
+  save();
+  if(timer.running) pauseTimer();
+  timer.remaining = timer.total;
+  render();
+});
+
+/* init */
+render();
+</script>
+</body>
+</html>
