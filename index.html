@@ -445,16 +445,21 @@ const RESOURCES = [
 /* ---------------- state ---------------- */
 
 const KEY = "interviewprep-v1";
-const todayStr = () => new Date().toISOString().slice(0,10);
-function addDays(dateStr, n){ const d = new Date(dateStr + "T00:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function dateToStr(d){ const y = d.getFullYear(); const m = String(d.getMonth()+1).padStart(2,"0"); const day = String(d.getDate()).padStart(2,"0"); return `${y}-${m}-${day}`; }
+const todayStr = () => dateToStr(new Date());
+function addDays(dateStr, n){ const [y,m,d] = dateStr.split("-").map(Number); return dateToStr(new Date(y, m-1, d+n)); }
 
 let state = load();
 function load(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY));
-    if(s && typeof s === "object") return { done: s.done || {}, notes: s.notes || {}, targetDate: s.targetDate || addDays(todayStr(), 42) };
+    if(s && typeof s === "object"){
+      let target = s.targetDate || addDays(todayStr(), 42);
+      if(!s.version && new Date().getTimezoneOffset() < 0) target = addDays(target, 1);
+      return { done: s.done || {}, notes: s.notes || {}, targetDate: target, version: 2 };
+    }
   }catch(e){}
-  return { done:{}, notes:{}, targetDate: addDays(todayStr(), 42) };
+  return { done:{}, notes:{}, targetDate: addDays(todayStr(), 42), version: 2 };
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 
@@ -859,7 +864,7 @@ document.addEventListener("click", e=>{
 
 $("#resetBtn").addEventListener("click", ()=>{
   if(!confirm("Clear all saved progress and notes? This cannot be undone.")) return;
-  state = { done:{}, notes:{}, targetDate: addDays(todayStr(), 42) };
+  state = { done:{}, notes:{}, targetDate: addDays(todayStr(), 42), version: 2 };
   save();
   if(timer.running) pauseTimer();
   timer.remaining = timer.total;
